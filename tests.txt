@@ -1,0 +1,22 @@
+print(X.shape, Y.shape, X.min(), X.max())  # (10000, 784) (10000,) 0.0 1.0
+print(Y[:10])  # [7 2 1 0 4 1 4 9 5 9]
+test_rng = rng.random((3, 4))
+test2_rng = rng.random((3, 10))
+print(sigmoid(0))
+print(sigmoid(999))
+print(sigmoid(-999))
+print(sigmoid_derivative(0.5))
+print(np.shape(sigmoid(test_rng)))
+print(w1.shape, w1.mean(), w1.std())  # (784, 128), ~0.0, ~0.0357
+print(w2.shape, w2.mean(), w2.std())  # (128, 10), ~0.0, ~0.0884
+print(softmax(np.array([[1000.0, 1001.0, 1002.0]])))
+print(softmax(np.array([[5.0, 5.0, 5.0, 5.0]])))
+print(softmax(test2_rng))
+print(OHC(Y).shape)
+print(OHC(0))
+print(OHC(Y).sum(axis=1))
+print(a1.shape, probs.shape)
+print(a1.min(), a1.max())
+print(np.mean(np.argmax(probs, axis=1) == Y))
+print(np.bincount(np.argmax(probs, axis=1), minlength=10))
+print(loss(probs,Y))
