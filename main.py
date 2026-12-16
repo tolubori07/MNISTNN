@@ -1,4 +1,5 @@
 import struct
+
 import numpy as np
 
 t10kImage = "./data/t10k-images-idx3-ubyte"
@@ -21,6 +22,11 @@ def load_labels(path):
         assert magic == 2049, f"bad magic {magic}"
         return np.frombuffer(file.read(), dtype=np.uint8)
 
+
+X_TEST = load_images(t10kImage)
+X_TRAIN = load_images(trainImage)
+Y_TEST = load_labels(t10kLabel)
+Y_TRAIN = load_labels(trainLabel)
 
 rng = np.random.default_rng(seed=100)
 
@@ -50,12 +56,10 @@ w2 = rng.standard_normal((128, 10)) * np.sqrt(1 / 128)
 b1 = np.zeros(128)
 b2 = np.zeros(10)
 
-X_TEST = load_images(t10kImage)
-X_TRAIN = load_images(trainImage)
-Y_TEST = load_labels(t10kLabel)
-Y_TRAIN = load_labels(trainLabel)
 
-y_test = OHC(Y_TEST)
+y_test_OHC = OHC(Y_TEST)
+y_train_OHC = OHC(Y_TRAIN)
+
 
 def forward(X, w1, b1, w2, b2):
     z1 = X @ w1 + b1
@@ -79,3 +83,33 @@ def back_prop(X, a1, probs, Y_OHC, w2):
     dw1 = X.T @ delta1 / B
     db1 = delta1.mean(axis=0)
     return dw1, db1, dw2, db2
+
+
+lr = 0.1
+
+
+def train():
+    global w1, b1, w2, b2
+    order = rng.permutation(len(Y_TRAIN))
+    for i in range(0, len(Y_TRAIN), 64):
+        chunk = order[i : i + 64]
+        images = X_TRAIN[chunk]
+        labels = y_train_OHC[chunk]
+        a1, probs = forward(images, w1, b1, w2, b2)
+        dw1, db1, dw2, db2 = back_prop(images, a1, probs, labels, w2)
+        w1 -= lr * dw1
+        w2 -= lr * dw2
+        b1 -= lr * db1
+        b2 -= lr * db2
+
+
+def accuracy(X, y):
+    return np.mean(np.argmax(forward(X, w1, b1, w2, b2)[1], axis=1) == y)
+
+
+for epoch in range(1, 21):
+    train()
+    p = forward(X_TRAIN[:10000], w1, b1, w2, b2)[1]
+    print(
+        f"epoch {epoch}: loss {loss(p, y_train_OHC[:10000]):.4f}, test acc {accuracy(X_TEST, Y_TEST):.4f}"
+    )
