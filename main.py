@@ -69,6 +69,10 @@ def forward(X, w1, b1, w2, b2):
     return a1, probs
 
 
+def save(w1, b1, w2, b2):
+    np.savez("weights.npz", w1=w1, b1=b1, w2=w2, b2=b2)
+
+
 def loss(probs, Y_OHC):
     log_prob = np.log(probs + 1e-12)
     return -np.sum(log_prob * Y_OHC) / len(Y_OHC)
@@ -89,7 +93,12 @@ lr = 0.1
 
 
 def train():
+    data = np.load("weights.npz")
     global w1, b1, w2, b2
+    w1 = data["w1"]
+    b1 = data["b1"]
+    w2 = data["w2"]
+    b2 = data["b2"]
     order = rng.permutation(len(Y_TRAIN))
     for i in range(0, len(Y_TRAIN), 64):
         chunk = order[i : i + 64]
@@ -107,9 +116,44 @@ def accuracy(X, y):
     return np.mean(np.argmax(forward(X, w1, b1, w2, b2)[1], axis=1) == y)
 
 
-for epoch in range(1, 21):
+def predict(image):
+    x = np.asarray(image, dtype=np.float32).reshape(1, 784)
+    probs = forward(x, w1, b1, w2, b2)[1][0]
+    top = np.argsort(probs)[::-1][:3]
+    return [(int(d), float(probs[d])) for d in top]
+
+
+def show(image):
+    for row in np.asarray(image).reshape(28, 28):
+        print("".join("#" if v > 0.5 else " " for v in row))
+
+
+TRAIN_EPOCHS = 0
+
+data = np.load("weights.npz")
+w1, b1, w2, b2 = data["w1"], data["b1"], data["w2"], data["b2"]
+
+for epoch in range(TRAIN_EPOCHS):
     train()
-    p = forward(X_TRAIN[:10000], w1, b1, w2, b2)[1]
-    print(
-        f"epoch {epoch}: loss {loss(p, y_train_OHC[:10000]):.4f}, test acc {accuracy(X_TEST, Y_TEST):.4f}"
-    )
+if TRAIN_EPOCHS:
+    save(w1, b1, w2, b2)
+print(accuracy(X_TEST, Y_TEST))
+
+for i in range(10):
+    best = predict(X_TEST[i])[0]
+    #print(i, "true", Y_TEST[i], "pred", best[0], f"{best[1]:.3f}")
+
+test_num = np.random.default_rng().integers(low=0, high=10000, size=1)[0]
+
+show(X_TEST[test_num])
+print(Y_TEST[test_num], predict(X_TEST[test_num]))
+"""
+def confuse():
+    _, p = forward(X_TEST, w1, b1, w2, b2)
+    pos = np.argmax(p, axis=1)
+    grid = np.zeros((10, 10), dtype=int)
+    np.add.at(grid, (Y_TEST, pos), 1)
+
+
+confuse()
+"""
