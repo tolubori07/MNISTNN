@@ -51,11 +51,8 @@ def OHC(Y):
     return mat[Y]
 
 
-w1 = rng.standard_normal((784, 128)) * np.sqrt(1 / 784)
-w2 = rng.standard_normal((128, 10)) * np.sqrt(1 / 128)
-b1 = np.zeros(128)
-b2 = np.zeros(10)
-
+data = np.load("weights.npz")
+w1, b1, w2, b2 = data["w1"], data["b1"], data["w2"], data["b2"]
 
 y_test_OHC = OHC(Y_TEST)
 y_train_OHC = OHC(Y_TRAIN)
@@ -128,25 +125,26 @@ def show(image):
         print("".join("#" if v > 0.5 else " " for v in row))
 
 
-TRAIN_EPOCHS = 0
+def main():
+    TRAIN_EPOCHS = 0
+    for epoch in range(TRAIN_EPOCHS):
+        train()
+    if TRAIN_EPOCHS:
+        save(w1, b1, w2, b2)
+    print(accuracy(X_TEST, Y_TEST))
 
-data = np.load("weights.npz")
-w1, b1, w2, b2 = data["w1"], data["b1"], data["w2"], data["b2"]
+    for i in range(10):
+        best = predict(X_TEST[i])[0]
+        # print(i, "true", Y_TEST[i], "pred", best[0], f"{best[1]:.3f}")
 
-for epoch in range(TRAIN_EPOCHS):
-    train()
-if TRAIN_EPOCHS:
-    save(w1, b1, w2, b2)
-print(accuracy(X_TEST, Y_TEST))
+    test_num = np.random.default_rng().integers(low=0, high=10000, size=1)[0]
 
-for i in range(10):
-    best = predict(X_TEST[i])[0]
-    #print(i, "true", Y_TEST[i], "pred", best[0], f"{best[1]:.3f}")
+    show(X_TEST[test_num])
+    print(Y_TEST[test_num], predict(X_TEST[test_num]))
 
-test_num = np.random.default_rng().integers(low=0, high=10000, size=1)[0]
+main()
 
-show(X_TEST[test_num])
-print(Y_TEST[test_num], predict(X_TEST[test_num]))
+
 """
 def confuse():
     _, p = forward(X_TEST, w1, b1, w2, b2)
