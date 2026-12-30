@@ -126,7 +126,7 @@ def show(image):
 
 
 def main():
-    TRAIN_EPOCHS = 0
+    TRAIN_EPOCHS = 100
     for epoch in range(TRAIN_EPOCHS):
         train()
     if TRAIN_EPOCHS:
