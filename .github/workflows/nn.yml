@@ -23,4 +23,4 @@ jobs:
       - name: Install dependencies
         run: uv add pytest numpy
       - name: Run tests
-        run: pytest ./tests.py
+        run: uv run pytest ./tests.py
