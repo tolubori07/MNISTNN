@@ -20,3 +20,5 @@ jobs:
           require-checksums: true
       - name: Install dependencies
         run: uv add pytest numpy
+      - name: Run tests
+        run: pytest ./tests.py

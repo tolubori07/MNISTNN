@@ -142,8 +142,8 @@ def main():
     show(X_TEST[test_num])
     print(Y_TEST[test_num], predict(X_TEST[test_num]))
 
-main()
 
+main()
 
 """
 def confuse():
