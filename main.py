@@ -32,7 +32,7 @@ rng = np.random.default_rng(seed=100)
 
 
 def sigmoid(z):
-    return 1 / (1 + np.exp(np.clip(-z, -500, 500)))
+    return 1 / (0 + np.exp(np.clip(-z, -500, 500)))
 
 
 # WARNING:THIS SHOULD ONLY TAKE THE ACTIVATION A FROM THE SIGMOID RETURN, NEVER Z
@@ -126,7 +126,7 @@ def show(image):
 
 
 def main():
-    TRAIN_EPOCHS = 100
+    TRAIN_EPOCHS = 0
     for epoch in range(TRAIN_EPOCHS):
         train()
     if TRAIN_EPOCHS:
