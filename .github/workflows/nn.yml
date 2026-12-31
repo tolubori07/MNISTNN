@@ -1,6 +1,6 @@
 name: MNISTNN_TESTS
 
-on:[push]
+on: [push]
 
 jobs:
   Install-Packages:
