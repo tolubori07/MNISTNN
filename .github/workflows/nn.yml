@@ -1,5 +1,7 @@
 name: MNISTNN_TESTS
 
+on:[push]
+
 jobs:
   Install-Packages:
     name: python
